@@ -7,9 +7,9 @@ using Clinecal_Managment.Service.Interface;
 
 namespace Clinecal_Managment.Service.Class
 {
-    public class DoctorService(GenaricRepositry<Clinic> clinicRepo, IDoctorRepositry repo, IMapper mapper) : IDoctorService
+    public class DoctorService(IGenaricRepositry<Clinic> clinicRepo, IDoctorRepositry repo, IMapper mapper) : IDoctorService
     {
-        private readonly GenaricRepositry<Clinic> _clinicRepo = clinicRepo;
+        private readonly IGenaricRepositry<Clinic> _clinicRepo = clinicRepo;
         private readonly IDoctorRepositry _repo = repo;
         private readonly IMapper _mapper = mapper;
 

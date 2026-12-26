@@ -10,10 +10,10 @@ namespace Clinecal_Managment.Service.Class
 {
     public class ClinicService : IClinicService
     {
-        private readonly GenaricRepositry<Clinic> _repo;
+        private readonly IGenaricRepositry<Clinic> _repo;
         private readonly IMapper _mapper;
 
-        public ClinicService(GenaricRepositry<Clinic> repo , IMapper mapper)
+        public ClinicService(IGenaricRepositry<Clinic> repo , IMapper mapper)
         {
             _repo = repo;
             _mapper = mapper;

@@ -12,5 +12,6 @@ namespace Clinecal_Managment.DTOs.Doctor
         public string Phone { get; set; } = default!;
         public int YearsOfExperience { get; set; }
         public string Title { get; set; } = default!;
+        public int ClinicId { get; set; }
     }
 }

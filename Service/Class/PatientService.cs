@@ -9,10 +9,10 @@ namespace Clinecal_Managment.Services.Classes
 {
     public class PatientService : IPatientService
     {
-        private readonly IGenaricRepositry<Patient> _patientRepository;
+        private readonly GenaricRepositry<Patient> _patientRepository;
         private readonly IMapper _mapper;
 
-        public PatientService(IGenaricRepositry<Patient> patientRepository , IMapper mapper)
+        public PatientService(GenaricRepositry<Patient> patientRepository , IMapper mapper)
         {
             _patientRepository = patientRepository;
             _mapper = mapper;

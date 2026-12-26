@@ -3,6 +3,8 @@ using Clinecal_Managment.DTOs.Clinics;
 using Clinecal_Managment.DTOs.Doctor;
 using Clinecal_Managment.DTOs.Patients;
 using Clinecal_Managment.Entities;
+using ClinicManagement.DTOs.Appointments;
+using ClinicManagement.Entities;
 
 namespace Clinecal_Managment.Profiles
 {
@@ -13,6 +15,7 @@ namespace Clinecal_Managment.Profiles
             MapClinics();
             MapDoctors();
             MapPatients();
+            MapAppointment();
         }
         private void MapClinics()
         {
@@ -36,6 +39,19 @@ namespace Clinecal_Managment.Profiles
             CreateMap<Patient, PatientDto>();
             CreateMap<CreatePatientDto, Patient>();
             CreateMap<UpdatePatientDto, Patient>();
+        }
+        private void MapAppointment() 
+        {
+            CreateMap<Appointment, AppointmentDto>()
+                .ForMember(dest => dest.ClinicName, o => o.MapFrom(a => a.Doctor.Clinic.Name))
+                .ForMember(dest => dest.PatientName, o => o.MapFrom(a => a.Patient.FullName))
+                .ForMember(dest => dest.DoctorName, o => o.MapFrom(a => a.Doctor.FullName));
+
+            CreateMap<CreateAppointmentDto, Appointment>()
+                .ForMember(dest => dest.EndTime, o => o.MapFrom(a => a.StartTime.AddMinutes(a.DurationMinutes)));
+
+                
+
         }
     }
 }

@@ -10,10 +10,10 @@ namespace Clinecal_Managment.Service.Class
 {
     public class ClinicService : IClinicService
     {
-        private readonly IGenaricRepositry<Clinic> _repo;
+        private readonly GenaricRepositry<Clinic> _repo;
         private readonly IMapper _mapper;
 
-        public ClinicService(IGenaricRepositry<Clinic> repo , IMapper mapper)
+        public ClinicService(GenaricRepositry<Clinic> repo , IMapper mapper)
         {
             _repo = repo;
             _mapper = mapper;
@@ -61,7 +61,7 @@ namespace Clinecal_Managment.Service.Class
             return clinicsDto;
         }
 
-        public async Task<ClinicDto?> GetByIdAsync(int id, CancellationToken ct)
+        public async Task<ClinicDto?> GetByIdAsync(int id, CancellationToken ct = default)
         {
            var clinic =  await _repo.FirstOrDeafultAsync(m => m.Id == id && m.IsDeleted == 0 , ct);
             if (clinic == null) throw new NotFoundException("Can not Find This Clinic");

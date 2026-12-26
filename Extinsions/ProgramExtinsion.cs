@@ -23,6 +23,8 @@ namespace Clinecal_Managment.Extinsions
 
             var path = Path.Combine(app.Environment.ContentRootPath, "DataSeeding","Files");
             await JsonSeeding.SeedingData<Clinic>("clinics.json", path, logger, context, ct);
+            await JsonSeeding.SeedingData<Doctor>("doctors.json", path, logger, context, ct);
+            await JsonSeeding.SeedingData<Patient>("patients.json", path, logger, context, ct);
 
 
         }

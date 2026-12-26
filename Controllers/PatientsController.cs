@@ -1,19 +1,24 @@
 ﻿using Clinecal_Managment.DTOs.Patients;
 using Clinecal_Managment.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinecal_Managment.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public class PatientsController : ControllerBase
+
+    public class PatientsController : BaseAPIController
     {
         private readonly IPatientService _patientService;
+        private readonly IValidator<CreatePatientDto> _createValidator;
+        private readonly IValidator<UpdatePatientDto> _updateValidator;
 
-        public PatientsController(IPatientService patientService)
+        public PatientsController(IPatientService patientService ,
+            IValidator<CreatePatientDto> createValidator , 
+            IValidator<UpdatePatientDto> updateValidator)
         {
             _patientService = patientService;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
 
         [HttpGet]
@@ -39,6 +44,10 @@ namespace Clinecal_Managment.Controllers
         //POST : BaseUrl/api/Patients
         public async Task<ActionResult<PatientDto>> Create(CreatePatientDto dto , CancellationToken ct)
         {
+            var valid = await _createValidator.ValidateAsync(dto, ct);
+            if (!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
+
             var patient = await _patientService.CreateAsync(dto, ct);
             return CreatedAtAction(nameof(GetById), new { id = patient.Id }, patient);
         }
@@ -51,6 +60,10 @@ namespace Clinecal_Managment.Controllers
         //PUT : BaseUrl/api/Patients/id
         public async Task<IActionResult> Update(int id , UpdatePatientDto dto , CancellationToken ct)
         {
+            var valid = await _updateValidator.ValidateAsync(dto, ct);
+            if (!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
+
             return await _patientService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
         }
 

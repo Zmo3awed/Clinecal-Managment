@@ -1,17 +1,20 @@
 
+using Clinecal_Managment.Contexts;
 using Clinecal_Managment.Exceptions;
 using Clinecal_Managment.Extinsions;
+using Clinecal_Managment.Profiles;
 using Clinecal_Managment.Repositry.Class;
 using Clinecal_Managment.Repositry.Interface;
 using Clinecal_Managment.Service.Class;
 using Clinecal_Managment.Service.Interface;
-using Clinecal_Managment.Contexts;
-using Clinecal_Managment.Profiles;
+using Clinecal_Managment.Services.Classes;
+using Clinecal_Managment.Services.Interfaces;
+using Clinecal_Managment.Validator.DoctorValidators;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 using System.Threading.Tasks;
-using Clinecal_Managment.Services.Interfaces;
-using Clinecal_Managment.Services.Classes;
 
 namespace Clinecal_Managment
 {
@@ -35,10 +38,13 @@ namespace Clinecal_Managment
             builder.Services.AddScoped<IDoctorRepositry, DoctorRepositry>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<IPatientService, PatientService>();
+            builder.Services.AddScoped<IAppoitmentRepositary,AppoitmentRepositary>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
             #endregion
+
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-    
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateDoctorDtoValidation>();
             builder.Services.AddProblemDetails();
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

@@ -2,20 +2,26 @@
 using Clinecal_Managment.DTOs.Clinics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Update.Internal;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using FluentValidation.Results;
 
 namespace Clinecal_Managment.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 
-    public class ClinicsController : ControllerBase
+    public class ClinicsController : BaseAPIController
     {
         private readonly IClinicService _clinicService;
+        private readonly IValidator<CreateClinicDto> _createValidator;
+        private readonly IValidator<UpdateClinicDto> _updateValidator;
 
-        public ClinicsController(IClinicService clinicService)
+        public ClinicsController(IClinicService clinicService 
+            , IValidator<CreateClinicDto> CreateValidator 
+            , IValidator<UpdateClinicDto> UpdateValidator)
         {
             _clinicService = clinicService;
+            _createValidator = CreateValidator;
+            _updateValidator = UpdateValidator;
         }
 
 
@@ -38,6 +44,10 @@ namespace Clinecal_Managment.Controllers
 
         public async Task<ActionResult<ClinicDto>> CreateClinic(CreateClinicDto dto, CancellationToken ct)
         {
+            var valid = await _createValidator.ValidateAsync(dto,ct);
+           
+            if (!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
             var created = await _clinicService.CreateClinic(dto, ct);
             return created is null ? NotFound() : CreatedAtAction(nameof(GetClinicById), new { created.Id }, created);
         }
@@ -48,7 +58,15 @@ namespace Clinecal_Managment.Controllers
 
 
         public async Task<IActionResult> UpdateClinic(int id, UpdateClinicDto dto, CancellationToken ct)
-            => await _clinicService.UpdateClinic(id, dto, ct) ? NoContent() : NotFound();
+        {
+
+            var valid =await _updateValidator.ValidateAsync(dto, ct);
+            if(!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
+
+           return await _clinicService.UpdateClinic(id, dto, ct) ? NoContent() : NotFound();
+
+        }
         [HttpPatch("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

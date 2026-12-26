@@ -1,49 +1,69 @@
 ﻿using Clinecal_Managment.DTOs.Doctor;
+using Clinecal_Managment.Service.Class;
 using Clinecal_Managment.Service.Interface;
+using Clinecal_Managment.Validator.DoctorValidators;
+using Clinecal_Managment.Validators.Doctor;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinecal_Managment.Controllers
 {
-    [ApiController]
-    [Route("api")]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public class DoctorsController(IDoctorService doctorService) : ControllerBase
-    {
-        private readonly IDoctorService _doctorService = doctorService;
 
-        [HttpGet("clinics/{clinicId:int}/doctors")]
+    public class DoctorsController : BaseAPIController
+    {
+        private readonly IDoctorService _doctorService ;
+        private readonly IValidator<CreateDoctorDto> _createValidator;
+        private readonly IValidator<UpdateDoctorDto>  _updateValidator;
+
+        public DoctorsController(IDoctorService doctorService,
+            IValidator<CreateDoctorDto> createValidator,
+            IValidator<UpdateDoctorDto>updateValidator)
+        {
+            _doctorService = doctorService;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
+        }
+
+        [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<IEnumerable<DoctorDto>>> GetDoctors(int clinicId, CancellationToken ct)
-            => Ok(await _doctorService.GetAllDoctors(clinicId, ct));
+        public async Task<ActionResult<IEnumerable<DoctorDto>>> GetDoctors(CancellationToken ct)
+            => Ok(await _doctorService.GetAllDoctors( ct));
 
-        [HttpGet("doctors/{id:int}")]
+        [HttpGet("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<DoctorDto>> GetDoctor(int id, CancellationToken ct)
             => Ok(await _doctorService.GetDoctorById(id, ct));
 
-        [HttpPost("clinics/{clinicId:int}/doctors")]
+        [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<DoctorDto>> CreateDoctor(int clinicId, CreateDoctorDto dto, CancellationToken ct)
+        public async Task<ActionResult<DoctorDto>> CreateDoctor(CreateDoctorDto dto, CancellationToken ct)
         {
-            var doctor = await _doctorService.CreateDoctor(clinicId, dto, ct);
+            var valid = await _createValidator.ValidateAsync(dto, ct);
+            if (!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
+            var doctor = await _doctorService.CreateDoctor( dto, ct);
             return CreatedAtAction(nameof(GetDoctor), new { id = doctor.Id }, doctor);
         }
 
-        [HttpPut("doctors/{id:int}")]
+        [HttpPut("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateDoctor(int id, UpdateDoctorDto dto, CancellationToken ct)
         {
+            var valid = await _updateValidator.ValidateAsync(dto, ct);
+            if (!valid.IsValid)
+                return ValidationProblem(GetModelState(valid));
+
             await _doctorService.UpdateDoctor(id, dto, ct);
             return NoContent();
         }
 
-        [HttpDelete("doctors/{id:int}")]
+        [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteDoctor(int id, CancellationToken ct)

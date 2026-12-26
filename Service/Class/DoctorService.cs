@@ -7,18 +7,18 @@ using Clinecal_Managment.Service.Interface;
 
 namespace Clinecal_Managment.Service.Class
 {
-    public class DoctorService(IGenaricRepositry<Clinic> clinicRepo, IDoctorRepositry repo, IMapper mapper) : IDoctorService
+    public class DoctorService(GenaricRepositry<Clinic> clinicRepo, IDoctorRepositry repo, IMapper mapper) : IDoctorService
     {
-        private readonly IGenaricRepositry<Clinic> _clinicRepo = clinicRepo;
+        private readonly GenaricRepositry<Clinic> _clinicRepo = clinicRepo;
         private readonly IDoctorRepositry _repo = repo;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<IEnumerable<DoctorDto>> GetAllDoctors(int clinicId, CancellationToken ct)
+        public async Task<IEnumerable<DoctorDto>> GetAllDoctors( CancellationToken ct)
         {
-            await EnsureClinicExists(clinicId, ct);
-            var doctors = await _repo.GetAllDoctorsByClinicId(clinicId, ct);
+           
+            var doctors = await _repo.GetAllAsync(ct);
             if (doctors is null)
-                throw new NotFoundException("No Doctors At This Clinic");
+                throw new NotFoundException("No Doctors Found");
             return _mapper.Map<IEnumerable<DoctorDto>>(doctors);
         }
 
@@ -29,16 +29,16 @@ namespace Clinecal_Managment.Service.Class
             return _mapper.Map<DoctorDto>(doctor);
         }
 
-        public async Task<DoctorDto> CreateDoctor(int clinicId, CreateDoctorDto dto, CancellationToken ct)
+        public async Task<DoctorDto> CreateDoctor( CreateDoctorDto dto, CancellationToken ct)
         {
             
-            await EnsureClinicExists(clinicId, ct);
+            await EnsureClinicExists(dto.ClinicId, ct);
 
             if (await _repo.AnyAsync(d => d.Email == dto.Email || d.Phone == dto.Phone,ct))
                 throw new ConflictException("This Email Allready Exists");
 
             var doctor = _mapper.Map<Doctor>(dto);
-            doctor.ClinicId = clinicId;
+            doctor.ClinicId = dto.ClinicId;
 
             if (!await _repo.AddAsync(doctor, ct))
                 throw new InvalidOperationException("Failed to create doctor");
